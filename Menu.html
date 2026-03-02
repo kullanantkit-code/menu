@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+   <head>
+      <meta charset="UTF-8">
+      <meta name="viewport"
+         content="width=device-width, initialscale=1.0">
+      <title>Table Ordering System</title>
+      <style>
+         body { font-family: Arial, sansserif; background-color: #f4f4f9;
+         padding: 20px; max-width: 600px;
+         margin: auto; }
+         h1, h2 { color: #333; }
+         .menu-item { background: white;
+         padding: 15px; margin-bottom: 15px;
+         border-radius: 8px; box-shadow: 0 2px
+         4px rgba(0,0,0,0.1); display: flex;
+         justify-content: space-between; alignitems: center; flex-wrap: wrap; gap:
+         15px; }
+         .menu-info { flex-grow: 1; minwidth: 150px; }
+         .menu-action { display: flex; flexdirection: column; gap: 8px; minwidth: 120px; }
+         .price { color: #27ae60; fontweight: bold; }
+         .details { color: #7f8c8d; font-size:
+         0.9em; }
+         input[type="text"] { padding: 8px;
+         border: 1px solid #bdc3c7; borderradius: 4px; font-size: 0.9em; width:
+         100%; box-sizing: border-box; }
+         button { background-color:
+         #3498db; color: white; border: none;
+         padding: 10px 15px; border-radius:
+         5px; cursor: pointer; font-weight:
+         bold; }
+         button:hover { background-color:
+         #2980b9; }
+         #cart, #order-status { background:
+         white; padding: 20px; margin-top:
+         20px; border-radius: 8px; box-shadow:
+         0 2px 4px rgba(0,0,0,0.1); }
+         .cart-note { color: #e74c3c; fontsize: 0.85em; display: block; margintop: 3px; }
+         #order-status { display: none;
+         background-color: #e8f8f5; borderleft: 5px solid #2ecc71; }
+         .hidden { display: none; }
+      </style>
+   </head>
+   <body>
+      <h1>
+         Table 4 Menu
+      </h1>
+      <div id="menu-container">
+      </div>
+      <div id="cart" class="hidden">
+         <h2>Your Order</h2>
+         <ul id="cart-items"></ul>
+         <hr style="border: 0; border-top:
+            1px solid #eee; margin: 15px 0;">
+         <p><strong>Total: ฿<span
+            id="total-price">0.00</span></
+            strong>
+         </p>
+         <button onclick="placeOrder()"
+            style="width: 100%; backgroundcolor: #27ae60; font-size:
+            1.1em;">Send Order to Kitchen</
+         button>
+      </div>
+      <div id="order-status">
+         <h2>
+            Order Received!
+         </h2>
+         <p><strong>Status:</strong>
+            <span id="status-text" style="color:
+               #e67e22;">Preparing</span>
+         </p>
+         <p><strong>Estimated Wait
+            Time:</strong> <span id="waittime">0</span> minutes
+         </p>
+         <p><small>Your order has been
+            sent directly to the kitchen.</small></
+            p>
+      </div>
+      <script>
+         // 1. Menu Definition (No images)
+         const menu = [
+         { name: "Dried Pork", details:
+         "14 pieces", price: 100, avgTime:
+         7.96 },
+         { name: "Salted Fried Chicken",
+         details: "Approx 9-10 pieces", price:
+         80, avgTime: 7.11 },
+         { name: "Stir-fried Clams with
+         Chili Paste", details: "15 clams", price:
+         100, avgTime: 3.16 },
+         { name: "Rice Porridge", details:
+         "1 bowl", price: 5, avgTime: 3.16 }
+         ];
+         let cart = [];
+         // 2. Show the menu on the screen
+         function displayMenu() {
+         const container =
+         document.getElementById("menucontainer");
+         menu.forEach((item, index) => {
+         container.innerHTML += `
+         <div class="menu-item">
+         <div class="menu-info">
+         <strong>${item.name}
+         </strong><br>
+         <span
+         class="details">${item.details}</
+         span><br>
+         <span class="price">฿
+         ${item.price.toFixed(2)}</span>
+         </div>
+         <div class="menuaction">
+         <input type="text"
+         id="note-${index}" placeholder="Note
+         (e.g. less spicy)">
+         <button
+         onclick="addToCart(${index})">Add to
+         Order</button>
+         </div>
+         </div>
+         `;
+         });
+         }
+         // 3. Add items to the cart
+         function addToCart(index) {
+         const noteInput =
+         document.getElementById(`note-$
+         {index}`).value;
+         
+         let orderItem = {
+         name: menu[index].name,
+         price: menu[index].price,
+         avgTime:
+         menu[index].avgTime,
+         note: noteInput
+         };
+         
+         cart.push(orderItem);
+         
+         
+         document.getElementById(`note-$
+         {index}`).value = "";
+         
+         updateCart();
+         }
+         // 4. Update the cart display
+         function updateCart() {
+         const cartDiv =
+         document.getElementById("cart");
+         const cartItemsDiv =
+         document.getElementById("cartitems");
+         const totalSpan =
+         document.getElementById("totalprice");
+         
+         
+         cartDiv.classList.remove("hidden");
+         cartItemsDiv.innerHTML = "";
+         let total = 0;
+         cart.forEach(item => {
+         let noteDisplay = item.note ?
+         `<span class="cart-note">Note: $
+         {item.note}</span>` : "";
+         
+         cartItemsDiv.innerHTML += `
+         <li style="margin-bottom:
+         10px;">
+         <strong>${item.name}</
+         strong> - ฿${item.price.toFixed(2)}
+         ${noteDisplay}
+         </li>`;
+         total += item.price;
+         });
+         totalSpan.innerText =
+         total.toFixed(2);
+         }
+         // 5. Calculate wait time and place
+         order
+         function placeOrder() {
+         if (cart.length === 0) return;
+         let longestAvgTime = 0;
+         cart.forEach(item => {
+         if (item.avgTime >
+         longestAvgTime) {
+         longestAvgTime =
+         item.avgTime;
+         }
+         });
+         
+         let waitTime = Math.ceil(3 +
+         longestAvgTime + 2);
+         
+         document.getElementById("menucontainer").style.display = "none";
+         
+         document.getElementById("cart").styl
+         e.display = "none";
+         
+         const statusDiv =
+         document.getElementById("orderstatus");
+         statusDiv.style.display =
+         "block";
+         
+         document.getElementById("waittime").innerText = waitTime;
+         }
+         // Run this when the page loads
+         displayMenu();
+      </script>
+   </body>
+</html>
